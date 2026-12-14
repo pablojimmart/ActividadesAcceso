@@ -1,0 +1,103 @@
+<main class="catalog">
+  <h1>Game Catalog</h1>
+
+  <!-- Consulta por id: GET /games/:id -->
+  <section class="panel">
+    <h2>Buscar videojuego por ID</h2>
+    <div class="row">
+      <input #idInput type="number" min="1" placeholder="Ej.: 5"
+             (keyup.enter)="findById(idInput.value)">
+      <button (click)="findById(idInput.value)">Buscar</button>
+    </div>
+    @if (idError) {
+      <p class="error">{{ idError }}</p>
+    }
+    @if (selectedGame) {
+      <article class="game highlight">
+        <strong>#{{ selectedGame.id }} · {{ selectedGame.title }}</strong>
+        <span>{{ selectedGame.genre }} · {{ selectedGame.platform }}</span>
+        <span>{{ selectedGame.price | currency:'EUR':'symbol':'1.2-2':'es' }}</span>
+      </article>
+    }
+  </section>
+
+  <!-- Filtros y búsquedas: los resuelve JSON Server -->
+  <section class="panel">
+    <h2>Filtros</h2>
+
+    <div class="row">
+      <label for="title">Buscar título:</label>
+      <input id="title" #titleInput type="text" placeholder="title_like"
+             (keyup.enter)="onSearchTitle(titleInput.value)">
+      <button (click)="onSearchTitle(titleInput.value)">Buscar</button>
+    </div>
+
+    <div class="row">
+      <label for="q">Búsqueda global:</label>
+      <input id="q" #qInput type="text" placeholder="q (todos los campos)"
+             (keyup.enter)="onSearchGlobal(qInput.value)">
+      <button (click)="onSearchGlobal(qInput.value)">Buscar</button>
+    </div>
+
+    <div class="row">
+      <label for="genre">Género:</label>
+      <select id="genre" #genreSelect (change)="onGenreChange(genreSelect.value)">
+        <option value="">Todos</option>
+        @for (g of genres; track g) {
+          <option [value]="g">{{ g }}</option>
+        }
+      </select>
+
+      <label for="platform">Plataforma:</label>
+      <select id="platform" #platformSelect (change)="onPlatformChange(platformSelect.value)">
+        <option value="">Todas</option>
+        @for (p of platforms; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="row">
+      <label for="min">Precio:</label>
+      <input id="min" #minInput type="number" min="0" step="0.01" placeholder="mínimo">
+      —
+      <input id="max" #maxInput type="number" min="0" step="0.01" placeholder="máximo">
+      <button (click)="onPriceFilter(minInput.value, maxInput.value)">Filtrar</button>
+    </div>
+
+    <div class="row">
+      <button type="button" class="secondary"
+              (click)="titleInput.value=''; qInput.value=''; genreSelect.value='';
+                       platformSelect.value=''; minInput.value=''; maxInput.value='';
+                       resetFilters()">
+        Quitar filtros
+      </button>
+    </div>
+  </section>
+
+  <!-- Listado -->
+  <section class="panel">
+    @if (loadError) {
+      <p class="error">{{ loadError }}</p>
+    }
+
+    @for (game of games; track game.id) {
+      <article class="game">
+        <strong>{{ game.title }}</strong>
+        <span>{{ game.genre }} · {{ game.platform }}</span>
+        <span>{{ game.price | currency:'EUR':'symbol':'1.2-2':'es' }}</span>
+      </article>
+    } @empty {
+      @if (!loadError) {
+        <p>No hay videojuegos que cumplan los criterios.</p>
+      }
+    }
+
+    <nav class="pager">
+      <button (click)="previousPage()" [disabled]="currentPage === 1">Anterior</button>
+      <span>Página {{ totalPages === 0 ? 0 : currentPage }} de {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">Siguiente</button>
+    </nav>
+    <p class="total">Registros encontrados: {{ totalItems }}</p>
+  </section>
+</main>
